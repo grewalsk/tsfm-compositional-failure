@@ -1,0 +1,24 @@
+===== Phase 1 run 2026-06-15 00:14:13 =====
+[cfg] de_hash=a736911e32 full_hash=e831230721 mock=False quick=True
+[extract] device=cpu dtype=float32 num_layers=12 d_model=768 n_hidden_states=13
+[sweep] concepts=['level', 'spectral', 'trend'] over 13 layers x 1 seeds
+[extract] level_train_s0               n=  800 layers=13 (49.3s)
+[extract] level_test_s0                n=  300 layers=13 (17.9s)
+[extract] spectral_train_s0            n=  800 layers=13 (55.9s)
+[extract] spectral_test_s0             n=  300 layers=13 (31.2s)
+[extract] trend_train_s0               n=  800 layers=13 (48.6s)
+[extract] trend_test_s0                n=  300 layers=13 (18.3s)
+[sweep] level     best_layer= 7 r2=0.995  curve=[0.78, 0.98, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99]
+[sweep] spectral  best_layer= 7 r2=1.000  curve=[-0.02, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+[sweep] trend     best_layer= 7 r2=0.997  curve=[0.9, 0.95, 0.98, 0.99, 0.99, 0.99, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+[extract] trend+level_train_s0         n=  800 layers=13 (48.5s)
+[extract] trend+level_test_s0          n=  300 layers=13 (17.5s)
+[gate] trend+level      trend_slope   L7  R2 atomic/transfer/indist = 0.997/0.553/0.991  ratio_t/i = 131.95/2.58  -> STOP
+[gate] trend+level      level_delta   L7  R2 atomic/transfer/indist = 0.995/0.586/0.988  ratio_t/i = 86.68/2.54  -> STOP
+[extract] spectral+level_train_s0      n=  800 layers=13 (48.1s)
+[extract] spectral+level_test_s0       n=  300 layers=13 (18.2s)
+[gate] spectral+level   spectral_freq L7  R2 atomic/transfer/indist = 1.000/0.151/0.997  ratio_t/i = 3651.76/13.12  -> STOP
+[gate] spectral+level   level_delta   L7  R2 atomic/transfer/indist = 0.995/0.063/0.958  ratio_t/i = 177.86/7.89  -> STOP
+[done] wrote /Users/kabirgrewal/projects/tsfm-compositional/phase1/artifacts/results_phase1.json
+[done] wrote /Users/kabirgrewal/projects/tsfm-compositional/phase1/artifacts/fig_phase1.png / .pdf
+[done] Phase 1 complete.

@@ -1,0 +1,12 @@
+# Phase 1 dependencies. On Colab: `pip install chronos-forecasting` pulls compatible
+# torch/transformers/accelerate automatically (chronos pins transformers>=4.41, no upper cap).
+chronos-forecasting>=1.4.0
+torch>=2.2,<3
+transformers>=4.41
+accelerate>=1.1.0
+numpy>=1.21,<3
+scipy
+scikit-learn>=1.6.0
+matplotlib
+pyyaml
+tqdm

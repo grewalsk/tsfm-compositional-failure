@@ -1,0 +1,109 @@
+# =============================================================================
+# Phase 1 config -- single source of truth. Nothing is hard-coded in modules.
+# Project: Readout, Dictionary, or Representation? Compositional failure in TSFMs.
+# The one experiment: atomic-baseline vs transfer vs in-distribution linear probes.
+# =============================================================================
+
+seed: 0                      # master seed; per-(dataset,split,seed) seeds derive from this
+
+model:
+  name: amazon/chronos-t5-base
+  device: auto               # auto -> cuda > mps > cpu. Colab T4 resolves to cuda.
+  dtype: float32             # fp32 for probe stability (spec 5.1). fp16 only if memory-bound.
+  context_length_cap: 256    # keep series <= this so the tokenizer never truncates (cap 512)
+  batch_size: 64             # frozen forward batch; T4 handles 64-128 at L=256 comfortably
+
+data:
+  L: 256                     # series length (integer steps t = 0 .. L-1)
+  sigma_obs: 0.02            # observation noise std in pre-scaling units (spec: 0.01-0.05)
+  n_atomic_train: 5000       # n_train >> d_model(768): dense ridge needs comfortable margin
+  n_atomic_test: 1000
+  n_comp_train: 5000
+  n_comp_test: 1000
+  n_seeds: 3                 # dataset seeds; mean +/- spread reported. A verdict that flips = "partial".
+
+  # --- the normalization knobs (spec Section 6.1 "the trap") -----------------
+  # Default OFF: sum RAW components and let Chronos' own mean-scaling be the only
+  # normalization. This keeps magnitude targets (slope, delta) recoverable.
+  # NOTE on paper fidelity: Pandey App D z-scores trend/spectral/AR per-series at
+  # the atomic level, which DESTROYS magnitude targets. The spec deliberately
+  # deviates to keep them recoverable. Flip these on only to mirror the paper
+  # (and then switch to scale-free targets like frequency / changepoint).
+  per_generator_normalize: false   # z-score each atomic signal per series
+  normalize_components: false      # z-score each component before summing in a composite
+
+  composition:
+    # Functional additive mixing: x = s1 + alpha*s2 + N(0, comp_noise_sigma^2)
+    # Paper's realized rule is a plain sum (alpha=1, no extra noise). Spec allows mixing.
+    alpha: 1.0               # scalar -> fixed; [lo,hi] list -> sampled independently per series
+    comp_noise_sigma: 0.02   # set 0.0 for an exact paper-style noiseless sum
+
+generators:
+  trend:
+    slope: [-2.0, 2.0]
+    intercept: [0.0, 0.0]    # spec fixes at 0. WARNING: with intercept 0, Chronos mean-scaling
+                             # nearly erases trend-slope MAGNITUDE (only sign survives) at the
+                             # ATOMIC level. Widen to e.g. [-1,1] to break scale-invariance if
+                             # atomic trend_slope R2 comes back at chance. level_delta is the
+                             # more reliable target; see README.
+  level:
+    delta: [-3.0, 3.0]       # primary continuous target (magnitude)
+    tau:   [0.3, 0.7]        # changepoint as fraction of L (scale-free alt target)
+  spectral:
+    freq:  [2.0, 20.0]       # cycles over the window; x = A sin(2*pi*f*t/L + phi).
+                             # f/L in cycles/sample stays << Nyquist 0.5; scale-free -> survives mean-scaling.
+    amp:   [0.5, 2.0]
+    phase: [0.0, 6.283185307179586]   # nuisance, not a target
+  ar:                        # optional control (not in the two main pairs)
+    phi: [-0.9, 0.9]
+
+# The two pairs and the targets recovered from each (spec Section 2).
+# Both functional/additive. level_delta is the shared coordinate across pairs.
+pairs:
+  - name: trend+level        # EASY: both local/time-domain. Hypothesis: small/no in-dist gap.
+    components: [trend, level]
+    targets: [trend_slope, level_delta]
+  - name: spectral+level     # HARD: spectral is hardest to read linearly; paper flags this exact
+    components: [spectral, level]   # pair as the non-linear anomaly. Hypothesis: in-dist gap here.
+    targets: [spectral_freq, level_delta]
+
+probe:
+  type: ridge
+  alphas_logspace: [-2, 4, 13]   # RidgeCV grid = np.logspace(-2, 4, 13)
+  standardize_features: true      # z-score features on TRAIN stats only (no leakage)
+  # target is kept on its raw scale; we report R2 (scale-invariant) alongside MSE.
+
+pooling:
+  method: masked_mean_excl_eos    # primary (spec 5.4). Excludes appended EOS + any pad.
+  # ablations available if the transfer gap won't reproduce:
+  #   masked_mean_incl_eos | last_token | max
+
+layers:
+  sweep: all              # extract every encoder layer in one pass; pick best per concept
+  # best layer per concept = argmax over layers of atomic-baseline R2 (averaged across seeds)
+
+gate:
+  # Defaults, not law (spec Section 1). Evaluated per (pair, target) at that target's best layer.
+  # PRIMARY signal is dR2 = R2_atomic - R2_indist (scale-free, robust). The MSE *ratio* is
+  # reported as a diagnostic but is NOT a gate criterion: it is unstable when the atomic baseline
+  # saturates (R2->1, MSE->0). Empirically (real Chronos run) ratio_indist exploded to 13-178x
+  # while R2_indist was within 0.01 of atomic -- which the old ratio gate mislabeled PARTIAL when
+  # the honest verdict is STOP. Hence dR2 decides.
+  r2_close: 0.10           # |R2_atomic - R2_indist| <= this -> STOP (in-dist recovers theta)
+  r2_gap_green: 0.20       # R2_atomic - R2_indist >= this -> GREEN (accessibility gap survives)
+  r2_atomic_floor: 0.50    # atomic baseline below this -> gate cannot adjudicate -> PARTIAL (low-confidence)
+  ratio_transfer_expected: [2.0, 5.0]   # DIAGNOSTIC ONLY (not a hard precondition; see README/Pandey note)
+
+artifacts:
+  dir: artifacts
+  fig_name: fig_phase1
+  results_name: results_phase1.json
+  cache_activations: true
+  cache_datasets: true
+
+# Local development only -- replaces Chronos with a synthetic extractor so the full
+# pipeline (gate, JSON, figure) can be verified WITHOUT a GPU. MUST be false on Colab.
+mock:
+  enabled: false
+  # When enabled, mock activations linearly encode the true thetas, with a tunable
+  # nonlinear entanglement per (pair,target) so both gate verdicts can be exercised.

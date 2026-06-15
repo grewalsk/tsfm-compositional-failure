@@ -1,0 +1,17 @@
+# caches — large and fully regenerable from config + seeds
+phase1/artifacts/activations/
+phase1/artifacts/data/
+
+# the deliverables ARE committed: results_phase1.json, fig_phase1.png/pdf, run.log
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.python-version
+.venv/
+venv/
+
+# os
+.DS_Store
