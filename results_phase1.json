@@ -1,0 +1,256 @@
+{
+  "model": "amazon/chronos-t5-base",
+  "config_hash": "be5a350250",
+  "de_hash": "c7c597c2cd",
+  "mock": false,
+  "d_model": 768,
+  "num_layers": 12,
+  "hidden_state_indexing": "hidden_states[l]=output of block l-1 (idx0=post-embedding); final idx=post-final-RMSNorm==last_hidden_state",
+  "pooling": "masked_mean_excl_eos",
+  "n_seeds": 3,
+  "per_layer_atomic_r2": {
+    "level": [
+      0.801535521185444,
+      0.9920402360790265,
+      0.9957190382719893,
+      0.9963035295279096,
+      0.9965338248491221,
+      0.9965383137358712,
+      0.9965328672148154,
+      0.9965542204946843,
+      0.9964221357433249,
+      0.9961595419322141,
+      0.995836724624129,
+      0.9953503386065049,
+      0.995091565292506
+    ],
+    "spectral": [
+      0.030747003897413732,
+      0.9988272673326728,
+      0.9994131839710098,
+      0.9996739139704167,
+      0.999759901498911,
+      0.999786804954676,
+      0.9998613343149207,
+      0.9998659125269813,
+      0.9998712233903483,
+      0.9998552680947254,
+      0.9998095823107285,
+      0.9997549030226933,
+      0.9995585124786105
+    ],
+    "trend": [
+      0.9141099464031187,
+      0.9774454164706173,
+      0.9875745282224057,
+      0.9939466430162809,
+      0.9955558073705806,
+      0.995856169102566,
+      0.9965360807753473,
+      0.9970656313713665,
+      0.9970806923485919,
+      0.9970950669162169,
+      0.9972273616986942,
+      0.997158884872987,
+      0.9970394899128278
+    ]
+  },
+  "best_layer": {
+    "level": 7,
+    "spectral": 8,
+    "trend": 10
+  },
+  "results": [
+    {
+      "pair": "trend+level",
+      "target": "trend_slope",
+      "concept": "trend",
+      "layer": 10,
+      "n_seeds": 3,
+      "mse_atomic": 0.0037799376086876863,
+      "r2_atomic": 0.9972273616986942,
+      "mse_transfer": 0.726796564677438,
+      "r2_transfer": 0.4668852248061741,
+      "mse_indist": 0.008042629575227648,
+      "r2_indist": 0.9941148702592871,
+      "ratio_transfer": 192.63805998538786,
+      "ratio_indist": 2.132228746537693,
+      "alpha_atomic": 3.1622776601683795,
+      "alpha_indist": 1.0,
+      "var_atomic_test": 1.3626457524582145,
+      "var_comp_test": 1.368723575783247,
+      "spread": {
+        "mse_atomic": 0.0001766705655416266,
+        "r2_atomic": 7.50903679737771e-05,
+        "mse_transfer": 0.07698656310416457,
+        "r2_transfer": 0.06913236493119844,
+        "mse_indist": 3.449294298453172e-05,
+        "r2_indist": 0.00022396625063389418,
+        "ratio_transfer": 21.746824632327712,
+        "ratio_indist": 0.09671465822601384,
+        "alpha_atomic": 0.0,
+        "alpha_indist": 0.0,
+        "var_atomic_test": 0.03053831321197106,
+        "var_comp_test": 0.055884356150800445
+      },
+      "verdict": "stop",
+      "reason": "in-dist recovers theta (dR2=+0.003 <= 0.1; R2 atomic/indist=0.997/0.994). Transfer gap was distribution shift; no accessibility gap.",
+      "per_seed_verdicts": [
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "delta_r2": 0.0031124914394070613,
+      "ratio_transfer_in_expected_range": false
+    },
+    {
+      "pair": "trend+level",
+      "target": "level_delta",
+      "concept": "level",
+      "layer": 7,
+      "n_seeds": 3,
+      "mse_atomic": 0.010306586837634144,
+      "r2_atomic": 0.9965542204946843,
+      "mse_transfer": 1.4256852416483106,
+      "r2_transfer": 0.5280502709042884,
+      "mse_indist": 0.021330328209646674,
+      "r2_indist": 0.99293084556811,
+      "ratio_transfer": 138.79441887828182,
+      "ratio_indist": 2.0827706241563386,
+      "alpha_atomic": 0.31622776601683794,
+      "alpha_indist": 0.31622776601683794,
+      "var_atomic_test": 2.991430314509229,
+      "var_comp_test": 3.018073259757021,
+      "spread": {
+        "mse_atomic": 0.0006565966837473001,
+        "r2_atomic": 0.0002127614873961236,
+        "mse_transfer": 0.1356023895982661,
+        "r2_transfer": 0.038676999095942174,
+        "mse_indist": 0.0007058318650757667,
+        "r2_indist": 0.00022294904937009846,
+        "ratio_transfer": 14.425602278805613,
+        "ratio_indist": 0.2082501521901252,
+        "alpha_atomic": 0.0,
+        "alpha_indist": 0.0,
+        "var_atomic_test": 0.06955066940995344,
+        "var_comp_test": 0.0692820675901621
+      },
+      "verdict": "stop",
+      "reason": "in-dist recovers theta (dR2=+0.004 <= 0.1; R2 atomic/indist=0.997/0.993). Transfer gap was distribution shift; no accessibility gap.",
+      "per_seed_verdicts": [
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "delta_r2": 0.0036233749265743853,
+      "ratio_transfer_in_expected_range": false
+    },
+    {
+      "pair": "spectral+level",
+      "target": "spectral_freq",
+      "concept": "spectral",
+      "layer": 8,
+      "n_seeds": 3,
+      "mse_atomic": 0.003426168243321205,
+      "r2_atomic": 0.9998712233903483,
+      "mse_transfer": 21.430749875584354,
+      "r2_transfer": 0.22413849177632958,
+      "mse_indist": 0.03994320312786648,
+      "r2_indist": 0.9985568131493013,
+      "ratio_transfer": 6315.679015950266,
+      "ratio_indist": 11.728830821600004,
+      "alpha_atomic": 0.10000000000000002,
+      "alpha_indist": 0.24415184401122528,
+      "var_atomic_test": 26.573366866728453,
+      "var_comp_test": 27.69607188512407,
+      "spread": {
+        "mse_atomic": 0.00024737872934464515,
+        "r2_atomic": 6.050532471273947e-06,
+        "mse_transfer": 1.5239317454853138,
+        "r2_transfer": 0.07521162833251893,
+        "mse_indist": 0.0021672761186344505,
+        "r2_indist": 8.604138316226129e-05,
+        "ratio_transfer": 864.6208697689187,
+        "ratio_indist": 1.1752326895410097,
+        "alpha_atomic": 1.3877787807814457e-17,
+        "alpha_indist": 0.1019307464208828,
+        "var_atomic_test": 0.687807369292071,
+        "var_comp_test": 0.7890103695750075
+      },
+      "verdict": "stop",
+      "reason": "in-dist recovers theta (dR2=+0.001 <= 0.1; R2 atomic/indist=1.000/0.999). Transfer gap was distribution shift; no accessibility gap.",
+      "per_seed_verdicts": [
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "delta_r2": 0.0013144102410469483,
+      "ratio_transfer_in_expected_range": false
+    },
+    {
+      "pair": "spectral+level",
+      "target": "level_delta",
+      "concept": "level",
+      "layer": 7,
+      "n_seeds": 3,
+      "mse_atomic": 0.010306586837634144,
+      "r2_atomic": 0.9965542204946843,
+      "mse_transfer": 2.538557724244198,
+      "r2_transfer": 0.17246728717200002,
+      "mse_indist": 0.09531907736701672,
+      "r2_indist": 0.968943520228536,
+      "ratio_transfer": 247.94698559512258,
+      "ratio_indist": 9.319040027719508,
+      "alpha_atomic": 0.31622776601683794,
+      "alpha_indist": 2.441518440112253,
+      "var_atomic_test": 2.991430314509229,
+      "var_comp_test": 3.066513825922474,
+      "spread": {
+        "mse_atomic": 0.0006565966837473001,
+        "r2_atomic": 0.0002127614873961236,
+        "mse_transfer": 0.10180617912912576,
+        "r2_transfer": 0.011623086162799086,
+        "mse_indist": 0.005683141923303952,
+        "r2_indist": 0.001045557548397826,
+        "ratio_transfer": 26.07184691737878,
+        "ratio_indist": 1.1408345833633948,
+        "alpha_atomic": 0.0,
+        "alpha_indist": 1.0193074642088282,
+        "var_atomic_test": 0.06955066940995344,
+        "var_comp_test": 0.08046385689279917
+      },
+      "verdict": "stop",
+      "reason": "in-dist recovers theta (dR2=+0.028 <= 0.1; R2 atomic/indist=0.997/0.969). Transfer gap was distribution shift; no accessibility gap.",
+      "per_seed_verdicts": [
+        "stop",
+        "stop",
+        "stop"
+      ],
+      "delta_r2": 0.027610700266148314,
+      "ratio_transfer_in_expected_range": false
+    }
+  ],
+  "gate": {
+    "trend+level": {
+      "verdict": "stop",
+      "reason": "driven by target 'trend_slope': in-dist recovers theta (dR2=+0.003 <= 0.1; R2 atomic/indist=0.997/0.994). Transfer gap was distribution shift; no accessibility gap.",
+      "per_target": {
+        "trend_slope": "stop",
+        "level_delta": "stop"
+      }
+    },
+    "spectral+level": {
+      "verdict": "stop",
+      "reason": "driven by target 'spectral_freq': in-dist recovers theta (dR2=+0.001 <= 0.1; R2 atomic/indist=1.000/0.999). Transfer gap was distribution shift; no accessibility gap.",
+      "per_target": {
+        "spectral_freq": "stop",
+        "level_delta": "stop"
+      }
+    }
+  },
+  "notes": [
+    "ratio_transfer is a DIAGNOSTIC, not a hard precondition: Pandey 2511.15324 does not report a 2-5x probe-transfer number (it reports near-linear composition, cosine~1.0, with spectral+level-shift as the lone non-linear anomaly). See README.",
+    "Default config uses NO per-series normalization to keep magnitude targets recoverable; this deliberately deviates from Pandey App D (which z-scores trend/spectral/AR).",
+    "trend_slope with intercept fixed at 0 is largely scale-erased by Chronos mean-scaling at the atomic level; level_delta is the more reliable target."
+  ]
+}
